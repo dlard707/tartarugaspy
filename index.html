@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Syne:wght@400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e12;
+    --surface: #16161e;
+    --card: #1c1c26;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7c6af7;
+    --accent2: #34d399;
+    --accent3: #f59e0b;
+    --text: #e8e6ff;
+    --muted: #8884aa;
+    --code-bg: #0a0a10;
+    --radius: 12px;
+    --font-mono: 'Fira Code', monospace;
+    --font-ui: 'Syne', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  nav { display: flex; gap: 4px; }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  nav button:hover { background: var(--card); color: var(--text); }
+  nav button.active { background: var(--accent); color: #fff; }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* SIDEBAR */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    overflow-y: auto;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 8px 8px;
+  }
+
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .lesson-item:hover { background: var(--card); }
+  .lesson-item.active { background: rgba(124,106,247,0.15); border-color: rgba(124,106,247,0.3); }
+
+  .lesson-num {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+  }
+
+  .lesson-item.active .lesson-num { background: var(--accent); color: #fff; }
+  .lesson-item.done .lesson-num { background: var(--accent2); color: #000; }
+
+  .lesson-label { font-size: 0.875rem; color: var(--muted); }
+  .lesson-item.active .lesson-label { color: var(--text); }
+  .lesson-item.done .lesson-label { color: var(--accent2); }
+
+  /* MAIN */
+  main { overflow-y: auto; padding: 2rem; }
+
+  .lesson-header {
+    margin-bottom: 2rem;
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(124,106,247,0.25);
+  }
+
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
+  h2 { font-size: 1.1rem; font-weight: 500; color: var(--muted); margin-bottom: 0; }
+
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+  /* CONTENT */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .card-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-label span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .card-label span.g { background: var(--accent2); }
+
+  p.prose { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+  .highlight {
+    color: var(--accent2);
+    font-weight: 500;
+    font-family: var(--font-mono);
+  }
+
+  /* CODE BLOCK */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .code-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots div {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28ca41; }
+
+  .code-filename {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  pre {
+    padding: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: #c8c0ff;
+  }
+
+  .kw { color: #c084fc; }
+  .fn { color: #60a5fa; }
+  .cm { color: #4b5563; font-style: italic; }
+  .st { color: #f59e0b; }
+  .nm { color: #34d399; }
+  .op { color: #e879f9; }
+
+  /* CANVAS */
+  .canvas-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .canvas-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .canvas-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .canvas-title::before {
+    content: '';
+    display: block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+  }
+
+  .canvas-body { padding: 1rem; display: flex; justify-content: center; align-items: center; min-height: 300px; background: #fff; }
+
+  canvas#turtle-canvas {
+    border-radius: 6px;
+    max-width: 100%;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { background: var(--card); color: var(--text); }
+
+  .btn-success {
+    background: rgba(52,211,153,0.15);
+    color: var(--accent2);
+    border-color: rgba(52,211,153,0.25);
+  }
+
+  .btn-success:hover { background: rgba(52,211,153,0.25); }
+
+  /* CONCEPT PILLS */
+  .concepts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+  }
+
+  .pill.accent { background: rgba(124,106,247,0.1); color: var(--accent); border-color: rgba(124,106,247,0.2); }
+  .pill.green { background: rgba(52,211,153,0.1); color: var(--accent2); border-color: rgba(52,211,153,0.2); }
+
+  /* STEP LIST */
+  .steps { list-style: none; }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(124,106,247,0.2);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--card);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+
+  .tab {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab.active { background: var(--accent); color: #fff; }
+
+  /* QUIZ */
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .quiz-option:hover { border-color: var(--accent); color: var(--text); }
+  .quiz-option.correct { border-color: var(--accent2); background: rgba(52,211,153,0.1); color: var(--accent2); }
+  .quiz-option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.1); color: #ef4444; }
+
+  .quiz-circle {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* NEXT/PREV */
+  .lesson-nav {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* SPEED CONTROL */
+  .speed-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  input[type=range].speed-slider {
+    width: 80px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .content-grid { grid-template-columns: 1fr; }
+    nav button span { display: none; }
+    main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🐢</div>
+    TurtlePy
+  </div>
+  <nav>
+    <button class="active" onclick="showSection('lessons')">Lições</button>
+    <button onclick="showSection('playground')">Playground</button>
+    <button onclick="showSection('reference')">Referência</button>
+  </nav>
+</header>
+
+<div class="layout" id="lessons-section">
+  <aside>
+    <div class="sidebar-title">Módulo 1 — Fundamentos</div>
+    <div id="lesson-list"></div>
+  </aside>
+
+  <main id="lesson-content"></main>
+</div>
+
+<div id="playground-section" style="display:none; padding: 2rem;">
+  <div class="lesson-tag">Playground</div>
+  <h1 style="margin-bottom: 1.5rem;">Experimente livremente</h1>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div>
+          <div class="code-filename">playground.py</div>
+        </div>
+        <textarea id="playground-code" style="
+          width: 100%; min-height: 320px;
+          background: var(--code-bg); color: #c8c0ff;
+          font-family: var(--font-mono); font-size: 0.82rem;
+          border: none; padding: 1.25rem;
+          resize: vertical; outline: none; line-height: 1.8;
+        ">import turtle
+
+t = turtle.Turtle()
+
+# Escreva seu código aqui!
+for i in range(6):
+    t.forward(100)
+    t.right(60)
+
+t.done()</textarea>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-primary" onclick="runPlayground()">▶ Executar</button>
+        <button class="btn btn-ghost" onclick="clearPlayground()">Limpar canvas</button>
+      </div>
+    </div>
+    <div>
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <div class="canvas-title">Saída</div>
+      </div>
+      <div class="canvas-body" style="min-height:370px">
+        <canvas id="playground-canvas" width="380" height="340"></canvas>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="reference-section" style="display:none; padding: 2rem; max-width: 800px;">
+  <div class="lesson-tag">Referência rápida</div>
+  <h1 style="margin-bottom: 1.5rem;">Comandos Turtle</h1>
+  <div id="ref-table"></div>
+</div>
+
+<script>
+const lessons = [
+  {
+    id: 0,
+    title: "O que é Turtle?",
+    subtitle: "Introdução à biblioteca",
+    tag: "Introdução",
+    concepts: ["turtle", "import", "canvas"],
+    explanation: `A biblioteca <span class="highlight">turtle</span> é uma das formas mais divertidas de aprender Python. Você controla uma "tartaruga" na tela usando comandos como <span class="highlight">forward()</span>, <span class="highlight">right()</span> e <span class="highlight">left()</span> — e ela desenha enquanto se move!`,
+    steps: [
+      "Importamos a biblioteca com <code style='color:var(--accent)'>import turtle</code>",
+      "Criamos uma tartaruga com <code style='color:var(--accent)'>t = turtle.Turtle()</code>",
+      "Movemos ela para frente com <code style='color:var(--accent)'>t.forward(100)</code>",
+      "A tartaruga deixa um rastro desenhado na tela!"
+    ],
+    code: `<span class="kw">import</span> turtle  <span class="cm"># importa a biblioteca</span>
+
+t <span class="op">=</span> turtle.Turtle()  <span class="cm"># cria a tartaruga</span>
+
+t.forward(<span class="nm">100</span>)  <span class="cm"># move 100 pixels para frente</span>
+t.right(<span class="nm">90</span>)   <span class="cm"># gira 90° à direita</span>
+t.forward(<span class="nm">100</span>)  <span class="cm"># move mais 100 pixels</span>`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#7c6af7';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      const cx = W/2, cy = H/2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 100, cy);
+      ctx.lineTo(cx + 100, cy - 100);
+      ctx.stroke();
+      drawTurtle(ctx, cx + 100, cy - 100, -90);
+      drawGrid(ctx, W, H);
+    },
+    quiz: {
+      q: "Qual comando move a tartaruga para frente 50 pixels?",
+      opts: ["t.go(50)", "t.forward(50)", "t.move(50)", "turtle.frente(50)"],
+      answer: 1
+    }
+  },
+  {
+    id: 1,
+    title: "Desenhando um Quadrado",
+    subtitle: "Repetição com for loop",
+    tag: "Estruturas de controle",
+    concepts: ["for", "range()", "forward()", "right()"],
+    explanation: `Para desenhar formas, precisamos repetir comandos. O <span class="highlight">for loop</span> com <span class="highlight">range()</span> repete um bloco de código N vezes. Um quadrado tem 4 lados iguais com ângulos de 90°.`,
+    steps: [
+      "Um quadrado tem 4 lados de mesmo tamanho",
+      "Em cada vértice, giramos <code style='color:var(--accent)'>90°</code> à direita",
+      "Usamos <code style='color:var(--accent)'>range(4)</code> para repetir 4 vezes",
+      "O padrão se repete: avançar → girar"
+    ],
+    code: `<span class="kw">import</span> turtle
+
+t <span class="op">=</span> turtle.Turtle()
+
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="nm">4</span>):  <span class="cm"># repete 4 vezes</span>
+    t.forward(<span class="nm">100</span>)  <span class="cm"># lado do quadrado</span>
+    t.right(<span class="nm">90</span>)    <span class="cm"># gira 90°</span>`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      drawGrid(ctx, W, H);
+      const s = 90, cx = W/2 - s/2, cy = H/2 - s/2;
+      ctx.strokeStyle = '#7c6af7';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx, cy, s, s);
+      drawTurtle(ctx, cx, cy, 180);
+      // label i
+      ctx.fillStyle = 'rgba(124,106,247,0.3)';
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#7c6af7';
+      ['i=0','i=1','i=2','i=3'].forEach((lbl, idx) => {
+        const px = [cx+s/2, cx+s, cx+s/2, cx];
+        const py = [cy, cy+s/2, cy+s, cy+s/2];
+        ctx.fillText(lbl, px[idx]-12, py[idx]+4);
+      });
+    },
+    quiz: {
+      q: "Quantas vezes `t.right(90)` é chamado para desenhar um quadrado?",
+      opts: ["2", "3", "4", "8"],
+      answer: 2
+    }
+  },
+  {
+    id: 2,
+    title: "Variáveis e Cores",
+    subtitle: "Personalizando seu desenho",
+    tag: "Variáveis",
+    concepts: ["variables", "pencolor()", "fillcolor()", "pensize()"],
+    explanation: `<span class="highlight">Variáveis</span> armazenam valores que podemos reutilizar. Também podemos mudar a cor e espessura do traço da tartaruga para criar desenhos mais visuais!`,
+    steps: [
+      "<code style='color:var(--accent)'>t.pencolor('red')</code> muda a cor do traço",
+      "<code style='color:var(--accent)'>t.fillcolor('yellow')</code> define a cor de preenchimento",
+      "<code style='color:var(--accent)'>t.begin_fill()</code> e <code style='color:var(--accent)'>t.end_fill()</code> preenchem a forma",
+      "Variáveis como <code style='color:var(--accent)'>lado = 80</code> facilitam ajustes"
+    ],
+    code: `<span class="kw">import</span> turtle
+
+t <span class="op">=</span> turtle.Turtle()
+
+lado <span class="op">=</span> <span class="nm">80</span>  <span class="cm"># variável para o tamanho</span>
+
+t.pencolor(<span class="st">"purple"</span>)
+t.fillcolor(<span class="st">"lightblue"</span>)
+t.pensize(<span class="nm">3</span>)
+
+t.begin_fill()
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="nm">4</span>):
+    t.forward(lado)
+    t.right(<span class="nm">90</span>)
+t.end_fill()`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      drawGrid(ctx, W, H);
+      const s = 80, cx = W/2 - s/2, cy = H/2 - s/2;
+      ctx.fillStyle = 'rgba(147,197,253,0.5)';
+      ctx.fillRect(cx, cy, s, s);
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx, cy, s, s);
+      drawTurtle(ctx, cx, cy, 180);
+    },
+    quiz: {
+      q: "Para preencher uma forma, qual par de comandos é necessário?",
+      opts: ["fill_start() / fill_end()", "begin_fill() / end_fill()", "start_fill() / stop_fill()", "pendown() / penup()"],
+      answer: 1
+    }
+  },
+  {
+    id: 3,
+    title: "Funções Próprias",
+    subtitle: "Reutilizando código com def",
+    tag: "Funções",
+    concepts: ["def", "parâmetros", "chamada de função"],
+    explanation: `<span class="highlight">Funções</span> permitem nomear um bloco de código e reutilizá-lo. Com <span class="highlight">def</span>, criamos nossas próprias funções. Parâmetros tornam as funções flexíveis!`,
+    steps: [
+      "<code style='color:var(--accent)'>def</code> define uma nova função",
+      "Parâmetros permitem passar valores diferentes a cada chamada",
+      "Chamamos a função pelo nome: <code style='color:var(--accent)'>quadrado(50)</code>",
+      "Podemos chamá-la várias vezes com tamanhos diferentes!"
+    ],
+    code: `<span class="kw">import</span> turtle
+
+t <span class="op">=</span> turtle.Turtle()
+
+<span class="kw">def</span> <span class="fn">quadrado</span>(tamanho, cor):
+    t.pencolor(cor)
+    <span class="kw">for</span> i <span class="kw">in</span> range(<span class="nm">4</span>):
+        t.forward(tamanho)
+        t.right(<span class="nm">90</span>)
+
+<span class="cm"># chamamos 3 vezes com valores diferentes</span>
+quadrado(<span class="nm">60</span>, <span class="st">"red"</span>)
+quadrado(<span class="nm">90</span>, <span class="st">"blue"</span>)
+quadrado(<span class="nm">120</span>, <span class="st">"green"</span>)`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      drawGrid(ctx, W, H);
+      const colors = ['#ef4444', '#3b82f6', '#22c55e'];
+      const sizes = [60, 90, 120];
+      sizes.forEach((s, i) => {
+        const cx = W/2 - s/2, cy = H/2 - s/2;
+        ctx.strokeStyle = colors[i];
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(cx, cy, s, s);
+      });
+      drawTurtle(ctx, W/2-60, H/2-60, 180);
+    },
+    quiz: {
+      q: "Qual palavra-chave define uma função em Python?",
+      opts: ["function", "fun", "def", "define"],
+      answer: 2
+    }
+  },
+  {
+    id: 4,
+    title: "Polígonos com Loops",
+    subtitle: "Triângulo, hexágono e mais",
+    tag: "Matemática",
+    concepts: ["ângulo externo", "360/n", "math"],
+    explanation: `Qualquer polígono regular pode ser desenhado com a fórmula: <span class="highlight">ângulo = 360 / lados</span>. Quanto mais lados, mais parecido com um círculo! Isso combina loops com matemática.`,
+    steps: [
+      "O ângulo externo de qualquer polígono é <code style='color:var(--accent)'>360° / n</code>",
+      "Triângulo: 3 lados, 120° cada virada",
+      "Hexágono: 6 lados, 60° cada virada",
+      "Com n=36, temos algo muito parecido com um círculo!"
+    ],
+    code: `<span class="kw">import</span> turtle
+
+t <span class="op">=</span> turtle.Turtle()
+
+<span class="kw">def</span> <span class="fn">poligono</span>(lados, tamanho):
+    angulo <span class="op">=</span> <span class="nm">360</span> <span class="op">/</span> lados  <span class="cm"># fórmula mágica!</span>
+    <span class="kw">for</span> i <span class="kw">in</span> range(lados):
+        t.forward(tamanho)
+        t.right(angulo)
+
+poligono(<span class="nm">3</span>, <span class="nm">80</span>)   <span class="cm"># triângulo</span>
+poligono(<span class="nm">6</span>, <span class="nm">50</span>)   <span class="cm"># hexágono</span>
+poligono(<span class="nm">12</span>, <span class="nm">30</span>)  <span class="cm"># dodecágono</span>`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      drawGrid(ctx, W, H);
+      const configs = [
+        { n: 3, r: 55, color: '#f59e0b' },
+        { n: 6, r: 42, color: '#ec4899' },
+        { n: 12, r: 32, color: '#7c6af7' }
+      ];
+      configs.forEach(({ n, r, color }) => {
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+          const angle = (i * 2 * Math.PI / n) - Math.PI / 2;
+          const x = W/2 + r * Math.cos(angle);
+          const y = H/2 + r * Math.sin(angle);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+      drawTurtle(ctx, W/2, H/2 - 55, 0);
+    },
+    quiz: {
+      q: "Qual o ângulo de virada para desenhar um hexágono?",
+      opts: ["45°", "60°", "72°", "90°"],
+      answer: 1
+    }
+  },
+  {
+    id: 5,
+    title: "Espirais e Arte",
+    subtitle: "Variáveis que crescem",
+    tag: "Projetos",
+    concepts: ["while", "+=", "condicionais"],
+    explanation: `Ao incrementar o tamanho a cada iteração, criamos <span class="highlight">espirais</span>! Combinando cores e giro, surgem padrões incríveis. É aqui que matemática + código = arte.`,
+    steps: [
+      "A cada passo, aumentamos o tamanho: <code style='color:var(--accent)'>tamanho += 2</code>",
+      "Usamos <code style='color:var(--accent)'>while</code> para continuar até um limite",
+      "Trocamos a cor dinamicamente com uma lista",
+      "O resultado é uma espiral colorida!"
+    ],
+    code: `<span class="kw">import</span> turtle
+
+t <span class="op">=</span> turtle.Turtle()
+t.speed(<span class="nm">0</span>)  <span class="cm"># máxima velocidade</span>
+
+cores <span class="op">=</span> [<span class="st">"red"</span>, <span class="st">"orange"</span>, <span class="st">"yellow"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>, <span class="st">"purple"</span>]
+tamanho <span class="op">=</span> <span class="nm">5</span>
+i <span class="op">=</span> <span class="nm">0</span>
+
+<span class="kw">while</span> tamanho <span class="op">&lt;</span> <span class="nm">150</span>:
+    t.pencolor(cores[i <span class="op">%</span> <span class="nm">6</span>])
+    t.forward(tamanho)
+    t.right(<span class="nm">89</span>)
+    tamanho <span class="op">+=</span> <span class="nm">1.5</span>
+    i <span class="op">+=</span> <span class="nm">1</span>`,
+    draw: (ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      drawGrid(ctx, W, H);
+      const colors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'];
+      let x = W/2, y = H/2, angle = 0, size = 5, i = 0;
+      while (size < 100) {
+        const rad = (angle * Math.PI) / 180;
+        const nx = x + size * Math.cos(rad);
+        const ny = y + size * Math.sin(rad);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(nx, ny);
+        ctx.strokeStyle = colors[i % 6];
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        x = nx; y = ny;
+        angle += 89;
+        size += 1.5;
+        i++;
+      }
+      drawTurtle(ctx, x, y, angle);
+    },
+    quiz: {
+      q: "O que `tamanho += 2` faz?",
+      opts: ["Define tamanho como 2", "Adiciona 2 ao valor atual de tamanho", "Multiplica tamanho por 2", "Subtrai 2 de tamanho"],
+      answer: 1
+    }
+  }
+];
+
+const refCommands = [
+  { cmd: 't.forward(n)', desc: 'Move n pixels para frente', cat: 'Movimento' },
+  { cmd: 't.backward(n)', desc: 'Move n pixels para trás', cat: 'Movimento' },
+  { cmd: 't.right(a)', desc: 'Gira a graus para a direita', cat: 'Movimento' },
+  { cmd: 't.left(a)', desc: 'Gira a graus para a esquerda', cat: 'Movimento' },
+  { cmd: 't.goto(x, y)', desc: 'Move para a coordenada (x, y)', cat: 'Movimento' },
+  { cmd: 't.penup()', desc: 'Levanta a caneta (não desenha)', cat: 'Caneta' },
+  { cmd: 't.pendown()', desc: 'Abaixa a caneta (desenha)', cat: 'Caneta' },
+  { cmd: 't.pencolor(c)', desc: 'Define a cor do traço', cat: 'Caneta' },
+  { cmd: 't.pensize(n)', desc: 'Define a espessura do traço', cat: 'Caneta' },
+  { cmd: 't.fillcolor(c)', desc: 'Define cor de preenchimento', cat: 'Preenchimento' },
+  { cmd: 't.begin_fill()', desc: 'Inicia o preenchimento', cat: 'Preenchimento' },
+  { cmd: 't.end_fill()', desc: 'Finaliza o preenchimento', cat: 'Preenchimento' },
+  { cmd: 't.speed(n)', desc: 'Velocidade 0 (máx) a 10', cat: 'Config' },
+  { cmd: 't.hideturtle()', desc: 'Esconde a tartaruga', cat: 'Config' },
+  { cmd: 't.reset()', desc: 'Reinicia o canvas', cat: 'Config' },
+];
+
+let currentLesson = 0;
+let completed = new Set();
+let quizAnswered = false;
+
+function drawGrid(ctx, W, H) {
+  ctx.strokeStyle = 'rgba(200,200,200,0.15)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= W; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(124,106,247,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+}
+
+function drawTurtle(ctx, x, y, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate((angle * Math.PI) / 180);
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#065f46';
+  ctx.beginPath();
+  ctx.moveTo(10, 0);
+  ctx.lineTo(18, -4);
+  ctx.lineTo(18, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function buildSidebar() {
+  const list = document.getElementById('lesson-list');
+  list.innerHTML = lessons.map((l, i) => `
+    <div class="lesson-item ${i === currentLesson ? 'active' : ''} ${completed.has(i) ? 'done' : ''}"
+         onclick="goLesson(${i})" id="li-${i}">
+      <div class="lesson-num">${completed.has(i) ? '✓' : i + 1}</div>
+      <div class="lesson-label">${l.title}</div>
+    </div>
+  `).join('');
+}
+
+function renderLesson(idx) {
+  const l = lessons[idx];
+  quizAnswered = false;
+  const total = lessons.length;
+  const pct = Math.round(((idx + (completed.has(idx) ? 1 : 0)) / total) * 100);
+
+  document.getElementById('lesson-content').innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
+    <div class="lesson-header">
+      <div class="lesson-tag">${l.tag}</div>
+      <h1>${l.title}</h1>
+      <h2>${l.subtitle}</h2>
+    </div>
+
+    <div class="concepts">
+      ${l.concepts.map(c => `<div class="pill accent">${c}</div>`).join('')}
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-label"><span></span> Conceito</div>
+        <p class="prose">${l.explanation}</p>
+        <div style="margin-top: 1rem;">
+          <ul class="steps">
+            ${l.steps.map((s, i) => `
+              <li><div class="step-num">${i+1}</div><span>${s}</span></li>
+            `).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="g"></span> Código de exemplo</div>
+        <div class="code-wrap" style="margin: 0;">
+          <div class="code-header">
+            <div class="code-dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div>
+            <div class="code-filename">exemplo_${idx+1}.py</div>
+          </div>
+          <pre>${l.code}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-card">
+      <div class="canvas-header">
+        <div class="canvas-title">Visualização animada</div>
+        <div style="display:flex; gap: 10px; align-items: center;">
+          <div class="speed-ctrl">
+            <span>velocidade</span>
+            <input type="range" class="speed-slider" min="1" max="10" value="5" id="speed-slider">
+          </div>
+          <button class="btn btn-success" onclick="animateLesson(${idx})">▶ Animar</button>
+          <button class="btn btn-ghost" onclick="drawStatic(${idx})">Ver resultado</button>
+        </div>
+      </div>
+      <div class="canvas-body">
+        <canvas id="lesson-canvas" width="420" height="280"></canvas>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" onclick="clearCanvas()">Limpar</button>
+        <div style="margin-left: auto; font-size: 0.75rem; color: var(--muted);">
+          Clique em "Animar" para ver o desenho sendo criado passo a passo
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;" id="quiz-card">
+      <div class="card-label"><span></span> Quiz rápido</div>
+      <p class="prose" style="margin-bottom: 1rem; color: var(--text);">${l.quiz.q}</p>
+      <div id="quiz-opts">
+        ${l.quiz.opts.map((opt, i) => `
+          <div class="quiz-option" onclick="checkQuiz(${i}, ${l.quiz.answer})" id="qo-${i}">
+            <div class="quiz-circle">${String.fromCharCode(65 + i)}</div>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div id="quiz-result" style="display:none; margin-top: 1rem; font-size: 0.85rem; padding: 10px 14px; border-radius: 8px;"></div>
+    </div>
+
+    <div class="lesson-nav">
+      ${idx > 0 ? `<button class="btn btn-ghost" onclick="goLesson(${idx-1})">← Anterior</button>` : ''}
+      ${idx < lessons.length - 1 
+        ? `<button class="btn btn-primary" onclick="completeAndNext(${idx})">Próxima lição →</button>`
+        : `<button class="btn btn-primary" onclick="sendPrompt('Terminei todas as lições de Python Turtle! Que projeto posso criar agora?')">Finalizar curso ↗</button>`
+      }
+    </div>
+  `;
+
+  drawStatic(idx);
+}
+
+let animFrame = null;
+
+function drawStatic(idx) {
+  const canvas = document.getElementById('lesson-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  lessons[idx].draw(ctx, canvas.width, canvas.height);
+}
+
+function animateLesson(idx) {
+  const canvas = document.getElementById('lesson-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawGrid(ctx, canvas.width, canvas.height);
+
+  const speed = document.getElementById('speed-slider')?.value || 5;
+  const delay = Math.round(1100 - speed * 100);
+
+  // Simple step-by-step animation based on lesson
+  let step = 0;
+  const W = canvas.width, H = canvas.height;
+  const steps = getAnimSteps(idx, W, H);
+
+  function nextStep() {
+    if (step >= steps.length) return;
+    steps[step](ctx);
+    step++;
+    setTimeout(nextStep, delay);
+  }
+  nextStep();
+}
+
+function getAnimSteps(idx, W, H) {
+  const l = lessons[idx];
+  const steps = [];
+
+  if (idx === 0) {
+    let x = W/2, y = H/2;
+    const moves = [[100, 0], [0, -100]];
+    moves.forEach(([dx, dy]) => {
+      steps.push((ctx) => {
+        ctx.strokeStyle = '#7c6af7'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+        x += dx; y += dy;
+        drawTurtle(ctx, x, y, dy < 0 ? -90 : 0);
+      });
+    });
+  } else if (idx === 1) {
+    let x = W/2-45, y = H/2-45, angle = 0;
+    for (let i = 0; i < 4; i++) {
+      const side = 90;
+      const rad = (angle * Math.PI) / 180;
+      const nx = x + side * Math.cos(rad);
+      const ny = y + side * Math.sin(rad);
+      const sx = x, sy = y, snx = nx, sny = ny, sa = angle;
+      steps.push((ctx) => {
+        ctx.strokeStyle = '#7c6af7'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(snx, sny); ctx.stroke();
+        drawTurtle(ctx, snx, sny, sa - 90);
+      });
+      x = nx; y = ny; angle += 90;
+    }
+  } else {
+    // generic: just show the final result
+    steps.push((ctx) => { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H); l.draw(ctx, W, H); });
+  }
+
+  return steps;
+}
+
+function clearCanvas() {
+  const canvas = document.getElementById('lesson-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawGrid(ctx, canvas.width, canvas.height);
+}
+
+function checkQuiz(sel, ans) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = sel === ans;
+  document.querySelectorAll('.quiz-option').forEach((el, i) => {
+    if (i === ans) el.classList.add('correct');
+    else if (i === sel && !correct) el.classList.add('wrong');
+  });
+  const result = document.getElementById('quiz-result');
+  result.style.display = 'block';
+  if (correct) {
+    result.style.background = 'rgba(52,211,153,0.1)';
+    result.style.color = 'var(--accent2)';
+    result.style.border = '1px solid rgba(52,211,153,0.2)';
+    result.innerHTML = '✓ Correto! Muito bem!';
+  } else {
+    result.style.background = 'rgba(239,68,68,0.1)';
+    result.style.color = '#ef4444';
+    result.style.border = '1px solid rgba(239,68,68,0.2)';
+    result.innerHTML = `✗ Não desta vez. A resposta correta era: <strong>${lessons[currentLesson].quiz.opts[ans]}</strong>`;
+  }
+}
+
+function completeAndNext(idx) {
+  completed.add(idx);
+  goLesson(idx + 1);
+}
+
+function goLesson(idx) {
+  currentLesson = idx;
+  renderLesson(idx);
+  buildSidebar();
+}
+
+function showSection(s) {
+  document.getElementById('lessons-section').style.display = s === 'lessons' ? 'grid' : 'none';
+  document.getElementById('playground-section').style.display = s === 'playground' ? 'block' : 'none';
+  document.getElementById('reference-section').style.display = s === 'reference' ? 'block' : 'none';
+  document.querySelectorAll('nav button').forEach((b, i) => {
+    b.classList.toggle('active', ['lessons','playground','reference'][i] === s);
+  });
+  if (s === 'playground') initPlayground();
+  if (s === 'reference') renderRef();
+}
+
+function initPlayground() {
+  const canvas = document.getElementById('playground-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawGrid(ctx, canvas.width, canvas.height);
+}
+
+function runPlayground() {
+  const code = document.getElementById('playground-code').value;
+  const canvas = document.getElementById('playground-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  drawGrid(ctx, canvas.width, canvas.height);
+
+  // Simulate turtle from code
+  let x = canvas.width/2, y = canvas.height/2, angle = -90;
+  let penDown = true, penColor = '#7c6af7', fillColor = 'transparent', penSize = 2;
+  let filling = false, fillPath = [];
+
+  const lines = code.split('\n');
+  lines.forEach(raw => {
+    const line = raw.trim();
+    const m = (pattern) => line.match(pattern);
+
+    let res;
+    if (res = m(/t\.forward\((\d+\.?\d*)\)/)) {
+      const d = parseFloat(res[1]);
+      const rad = (angle * Math.PI) / 180;
+      const nx = x + d * Math.cos(rad), ny = y + d * Math.sin(rad);
+      if (penDown) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny);
+        ctx.strokeStyle = penColor; ctx.lineWidth = penSize; ctx.stroke();
+      }
+      if (filling) { fillPath.push([nx, ny]); }
+      x = nx; y = ny;
+    } else if (res = m(/t\.backward\((\d+\.?\d*)\)/)) {
+      const d = parseFloat(res[1]);
+      const rad = ((angle + 180) * Math.PI) / 180;
+      const nx = x + d * Math.cos(rad), ny = y + d * Math.sin(rad);
+      if (penDown) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny);
+        ctx.strokeStyle = penColor; ctx.lineWidth = penSize; ctx.stroke();
+      }
+      x = nx; y = ny;
+    } else if (res = m(/t\.right\((\d+\.?\d*)\)/)) {
+      angle += parseFloat(res[1]);
+    } else if (res = m(/t\.left\((\d+\.?\d*)\)/)) {
+      angle -= parseFloat(res[1]);
+    } else if (res = m(/t\.pencolor\(['"](.*?)['"]\)/)) {
+      penColor = res[1];
+    } else if (res = m(/t\.fillcolor\(['"](.*?)['"]\)/)) {
+      fillColor = res[1];
+    } else if (res = m(/t\.pensize\((\d+)\)/)) {
+      penSize = parseInt(res[1]);
+    } else if (m(/t\.penup\(\)/)) {
+      penDown = false;
+    } else if (m(/t\.pendown\(\)/)) {
+      penDown = true;
+    } else if (m(/t\.begin_fill\(\)/)) {
+      filling = true; fillPath = [[x, y]];
+    } else if (m(/t\.end_fill\(\)/)) {
+      filling = false;
+      if (fillPath.length > 2) {
+        ctx.beginPath(); ctx.moveTo(fillPath[0][0], fillPath[0][1]);
+        fillPath.forEach(([px, py]) => ctx.lineTo(px, py));
+        ctx.closePath(); ctx.fillStyle = fillColor; ctx.fill();
+      }
+    } else if (res = m(/t\.goto\((-?\d+),\s*(-?\d+)\)/)) {
+      const nx = canvas.width/2 + parseInt(res[1]);
+      const ny = canvas.height/2 - parseInt(res[2]);
+      if (penDown) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny);
+        ctx.strokeStyle = penColor; ctx.lineWidth = penSize; ctx.stroke();
+      }
+      x = nx; y = ny;
+    }
+  });
+
+  drawTurtle(ctx, x, y, angle + 90);
+}
+
+function clearPlayground() {
+  initPlayground();
+}
+
+function renderRef() {
+  const cats = [...new Set(refCommands.map(r => r.cat))];
+  document.getElementById('ref-table').innerHTML = cats.map(cat => `
+    <div style="margin-bottom: 1.5rem;">
+      <div class="sidebar-title" style="margin-bottom: 8px;">${cat}</div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        ${refCommands.filter(r => r.cat === cat).map((r, i, arr) => `
+          <div style="
+            display: grid; grid-template-columns: 1fr 1.2fr;
+            padding: 10px 1.25rem; align-items: center;
+            ${i < arr.length - 1 ? 'border-bottom: 1px solid var(--border);' : ''}
+          ">
+            <code style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">${r.cmd}</code>
+            <span style="font-size: 0.85rem; color: var(--muted);">${r.desc}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Init
+buildSidebar();
+renderLesson(0);
+</script>
+</body>
+</html>
